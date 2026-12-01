@@ -14,7 +14,6 @@
 ### Others
 
 - ChatGPT（Codex）：核实数据源并接入
-- 接入 Sparkle 2 自动更新
 
 ### 文档
 

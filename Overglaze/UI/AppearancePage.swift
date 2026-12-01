@@ -255,8 +255,19 @@ struct GeneralPage: View {
                     set: { model.setLaunchAtLogin($0) }))
             }
 
-            Section("关于") {
-                LabeledContent("版本", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—")
+            Section("更新") {
+                @Bindable var updater = model.updater
+                Toggle(isOn: $updater.automaticallyChecks) {
+                    Text("自动检查更新")
+                    Text("每天检查一次。有新版本时提示你，由你决定是否安装。")
+                }
+                LabeledContent("版本") {
+                    HStack(spacing: 12) {
+                        Text(updater.version)
+                        Button("检查更新…") { updater.checkForUpdates() }
+                            .disabled(!updater.canCheck)
+                    }
+                }
             }
         }
         .formStyle(.grouped)

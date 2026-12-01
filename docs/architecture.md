@@ -6,7 +6,7 @@ Overglaze 是 SwiftUI 菜单栏 App（`MenuBarExtra` + 设置 `Window`）。它�
 
 | 目录 | 职责 |
 |---|---|
-| `App/` | `AppModel`：持有长期存在的对象，启动一次 |
+| `App/` | `AppModel`：持有长期存在的对象，启动一次；`Updater` 封装 Sparkle 的自动更新（见 [release.md](release.md)） |
 | `Dock/` | `DockTracker` 定位 Dock 图标；`OverlayController` 管理每个 App 的叠加面板；`OverlaySpace` 把面板放进 Dock 的 Space |
 | `Rendering/` | `IconRenderer` 用 Core Graphics 画图标和叠加；`IconAnimator` 把当前状态缓动到目标状态；`Palette` 定义水色和不透明度 |
 | `Model/` | `Settings` 是用户设置和目标 App 列表；`Usage` 定义窗口、额度池、余额、读数，以及「显示哪个额度」和余额分档的规则；`UsageStore` 调度各 Provider、处理账号切换并保存读数；`DeepSeekMonitor` 管 DeepSeek Harness 的各个余额池（同一账户的凭据合为一个）、它们的查询和 Dock 显示哪个池 |

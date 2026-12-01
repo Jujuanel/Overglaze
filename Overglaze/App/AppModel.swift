@@ -14,6 +14,7 @@ final class AppModel {
     let settings = AppSettings()
     let store = UsageStore()
     let dock = DockTracker()
+    let updater = Updater()
     @ObservationIgnored private(set) lazy var overlays = OverlayController(settings: settings, store: store, dock: dock)
 
     /// The settings page to show; the menu bar sets it before opening the window.
@@ -30,6 +31,7 @@ final class AppModel {
         store.start()
         dock.start()
         overlays.start()
+        updater.start()
     }
 
     /// An app turned off in settings is neither tracked in the Dock nor read.

@@ -18,6 +18,13 @@ struct OverglazeApp: App {
         }
         .windowResizability(.contentMinSize)
         .defaultPosition(.center)
+        .commands {
+            // The app menu shows only while the settings window is open.
+            CommandGroup(after: .appInfo) {
+                Button("检查更新…") { delegate.model.updater.checkForUpdates() }
+                    .disabled(!delegate.model.updater.canCheck)
+            }
+        }
     }
 }
 

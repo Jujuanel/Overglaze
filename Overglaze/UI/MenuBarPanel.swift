@@ -24,6 +24,20 @@ struct MenuBarPanel: View {
                 .padding(.vertical, 10)
                 Divider()
             }
+            if let version = model.updater.pending {
+                Button {
+                    model.updater.checkForUpdates()
+                } label: {
+                    Label("Overglaze \(version) 可以更新了，点击查看", systemImage: "arrow.down.circle.fill")
+                        .font(.callout)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Color.accentColor)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                Divider()
+            }
             if apps.isEmpty {
                 Button {
                     openSettings(.apps)
