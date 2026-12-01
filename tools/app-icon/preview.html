@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overglaze 图标</title>
+<style>
+  :root { --bg: #F5F3EE; --card: #FFFFFF; --ink: #1C1B19; --muted: #6E6A62; --line: #E4E0D7; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 1080px; margin: 0 auto; padding: 56px 32px 80px; }
+  h1 { font: 600 34px/1.2 -apple-system, "SF Pro Display", "PingFang SC", sans-serif; letter-spacing: -0.01em; margin: 0 0 6px; }
+  .lede { color: var(--muted); margin: 0; max-width: 680px; }
+  h2 { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 48px 0 16px; }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; margin-top: 32px; }
+  .hero img { width: 100%; max-width: 480px; display: block; justify-self: center; }
+  .notes { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 24px 26px; }
+  .notes h3 { margin: 0 0 10px; font-size: 17px; }
+  .notes ul { margin: 0; padding-left: 1.2em; color: var(--muted); }
+  .notes li + li { margin-top: 6px; }
+
+  .stage { border-radius: 22px; padding: 36px 24px 28px; display: grid; gap: 26px; justify-items: center; }
+  .stage.light { background: linear-gradient(160deg, #DCE6F2, #F3E6DA 60%, #E8DCEB); }
+  .stage.dark  { background: linear-gradient(160deg, #10131C, #1E1A2B 60%, #0B1418); }
+  .row { display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap; justify-content: center; }
+  .size { display: grid; justify-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .dark .size { color: #8D8A96; }
+  .size img { display: block; }
+
+  .menubar { width: min(100%, 640px); height: 30px; border-radius: 10px; display: flex; align-items: center;
+    justify-content: flex-end; gap: 16px; padding: 0 16px; font-size: 13px; }
+  .light .menubar { background: rgba(255,255,255,0.55); color: #111; }
+  .dark .menubar { background: rgba(20,20,24,0.6); color: #EEE; }
+  .menubar img { width: 18px; height: 18px; display: block; }
+  .dark .menubar img { filter: invert(1); }
+
+  @media (max-width: 720px) {
+    main { padding: 32px 16px 56px; }
+    .hero { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Overglaze 图标 · 一圆相</h1>
+  <p class="lede">一笔成圆，圆即 Overglaze 的 O；圆里蓄着的青花水，就是还剩下的额度。水面带一点起伏和倾斜，像刚被晃动过。</p>
+
+  <section class="hero">
+    <img src="svg/overglaze.svg" alt="Overglaze 图标">
+    <div class="notes">
+      <h3>设计要点</h3>
+      <ul>
+        <li>一笔成圆：右上入笔饱满，逆时针绕行，到右侧渐干成飞白，留一道缺口。</li>
+        <li>水面约两个周期的起伏，峰谷落差约为图标主体的 6%，32 pt 下仍能看出波形。</li>
+        <li>水面略向右上倾斜，读起来是晃动的水，而不是一条刻度线。</li>
+        <li>水色由上至下渐浓；水线是平滑的笔线，只带轻微洇染，与外圈粗粝的笔触形成对比。</li>
+        <li>波峰下一道柔和反光，水中一道浅暗纹，给水面纵深。</li>
+        <li>圆整体略向右偏移，抵消左侧粗笔造成的重心左倾。</li>
+      </ul>
+    </div>
+  </section>
+
+  <h2>Dock 尺寸 · 浅色壁纸</h2>
+  <section class="stage light"><div class="row" id="sizes-light"></div></section>
+
+  <h2>Dock 尺寸 · 深色壁纸</h2>
+  <section class="stage dark"><div class="row" id="sizes-dark"></div></section>
+
+  <h2>菜单栏图标（模板图，18 pt）</h2>
+  <section class="stage light"><div class="menubar"><img src="glyph/overglaze-menubar.svg" alt="菜单栏图标"><span>周五 09:41</span></div></section>
+  <section class="stage dark" style="margin-top:16px"><div class="menubar"><img src="glyph/overglaze-menubar.svg" alt="菜单栏图标"><span>周五 09:41</span></div></section>
+
+  <h2>文件</h2>
+  <section class="notes">
+    <ul>
+      <li><code>svg/overglaze.svg</code>：矢量源文件，1024 画布，主体 824，按 macOS 图标网格绘制</li>
+      <li><code>png/overglaze-1024.png</code>：1024px 透明底导出图</li>
+      <li><code>Overglaze.iconset/</code>：16 至 512 pt 的 @1x、@2x 共 10 张 PNG</li>
+      <li><code>Overglaze.icns</code>：由 iconset 打包，可直接用作 App 图标</li>
+      <li><code>glyph/overglaze-menubar.svg</code>：菜单栏模板图，黑色透明底，系统按明暗自动着色</li>
+      <li><code>generate.py</code>：生成脚本，水位、波幅、波长、倾斜与偏移分别对应脚本里的 <code>LV</code>、<code>AMP</code>、<code>WL</code>、<code>tilt</code>、<code>DX</code></li>
+    </ul>
+  </section>
+</main>
+<script>
+  for (const id of ["sizes-light", "sizes-dark"]) {
+    document.getElementById(id).innerHTML = [128, 64, 48, 32, 16]
+      .map(s => `<div class="size"><img src="png/overglaze-1024.png" width="${s}" height="${s}" alt=""><span>${s} pt</span></div>`).join("");
+  }
+</script>
+</body>
+</html>

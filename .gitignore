@@ -1,0 +1,23 @@
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+DerivedData/
+build/
+*.xcuserstate
+
+# Local agent instructions
+CLAUDE.local.md
+
+# Dock usage preview: third-party app icons and system font, rebuilt by prepare.sh
+tools/dock-preview/local/
+
+# App icon generator output, rebuilt by generate.py
+tools/app-icon/svg/
+tools/app-icon/layers/
+tools/app-icon/glyph/
+tools/app-icon/png/
+
+# Backlog attachments: screenshots and recordings, kept out of the repository
+backlog/

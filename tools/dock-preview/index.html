@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dock 用量图标预览</title>
+<style>
+@font-face { font-family: "OG Rounded"; src: url(local/SFNSRounded.ttf); font-weight: 1 1000; }
+
+:root {
+  color-scheme: light;
+  --bg: #f5f5f7;
+  --panel: #ffffff;
+  --text: #1d1d1f;
+  --text2: #6e6e73;
+  --text3: #a1a1a6;
+  --sep: rgba(0, 0, 0, .09);
+  --accent: #007aff;
+  --control: rgba(0, 0, 0, .06);
+  --seg-on: #ffffff;
+  --seg-shadow: 0 1px 2px rgba(0, 0, 0, .16), 0 0 0 .5px rgba(0, 0, 0, .06);
+  --switch-off: rgba(0, 0, 0, .12);
+  --wallpaper:
+    radial-gradient(90% 70% at 18% 8%, #e6f0ff 0%, rgba(230, 240, 255, 0) 60%),
+    radial-gradient(70% 60% at 88% 20%, #f6dcf3 0%, rgba(246, 220, 243, 0) 60%),
+    radial-gradient(80% 70% at 60% 110%, #8fb4ef 0%, rgba(143, 180, 239, 0) 70%),
+    linear-gradient(170deg, #c9dcf7 0%, #a9c3ee 45%, #7f9fe0 100%);
+  --dock-bg: rgba(255, 255, 255, .26);
+  --dock-border: rgba(255, 255, 255, .6);
+  --dock-shadow: 0 12px 36px rgba(20, 40, 90, .22), inset 0 1px 0 rgba(255, 255, 255, .55);
+  --dot: rgba(0, 0, 0, .55);
+  --tip-bg: rgba(246, 246, 248, .92);
+  --tip-text: #1d1d1f;
+  --tip-border: rgba(0, 0, 0, .08);
+  --caption: rgba(255, 255, 255, .92);
+  --caption2: rgba(255, 255, 255, .7);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111113;
+  --panel: #1c1c1e;
+  --text: #f5f5f7;
+  --text2: #98989d;
+  --text3: #636366;
+  --sep: rgba(255, 255, 255, .09);
+  --accent: #0a84ff;
+  --control: rgba(255, 255, 255, .08);
+  --seg-on: #636366;
+  --seg-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  --switch-off: rgba(255, 255, 255, .16);
+  --wallpaper:
+    radial-gradient(80% 60% at 20% 0%, #1d2350 0%, rgba(29, 35, 80, 0) 65%),
+    radial-gradient(70% 60% at 90% 15%, #3a1a4a 0%, rgba(58, 26, 74, 0) 60%),
+    radial-gradient(90% 70% at 50% 120%, #22134a 0%, rgba(34, 19, 74, 0) 70%),
+    linear-gradient(180deg, #07080e 0%, #0d0a1a 100%);
+  --dock-bg: rgba(40, 40, 46, .38);
+  --dock-border: rgba(255, 255, 255, .14);
+  --dock-shadow: 0 12px 36px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .08);
+  --dot: rgba(255, 255, 255, .6);
+  --tip-bg: rgba(44, 44, 48, .94);
+  --tip-text: #f5f5f7;
+  --tip-border: rgba(255, 255, 255, .1);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 1240px; margin: 0 auto; padding: 0 24px 96px; }
+
+header.top {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+  padding: 14px 24px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(20px) saturate(160%);
+  border-bottom: .5px solid var(--sep);
+}
+header.top h1 { font-size: 15px; font-weight: 600; margin: 0; margin-right: auto; letter-spacing: -.01em; }
+header.top .group { display: flex; align-items: center; gap: 8px; color: var(--text2); }
+
+section { margin-top: 48px; }
+section > h2 { font-size: 22px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 6px; }
+section > p.lead { color: var(--text2); margin: 0 0 18px; max-width: 760px; }
+h3.sub { font-size: 13px; font-weight: 600; color: var(--text2); margin: 22px 0 10px; }
+
+/* Controls */
+.seg { display: inline-flex; padding: 2px; border-radius: 8px; background: var(--control); }
+.seg button {
+  appearance: none; border: 0; background: transparent; color: var(--text);
+  font: inherit; font-size: 12px; padding: 3px 12px; border-radius: 6px; cursor: default;
+}
+.seg button[aria-pressed="true"] { background: var(--seg-on); box-shadow: var(--seg-shadow); font-weight: 500; }
+.seg button:disabled { color: var(--text3); }
+
+.switch { position: relative; width: 32px; height: 19px; flex: none; }
+.switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: default; }
+.switch span {
+  position: absolute; inset: 0; border-radius: 10px; background: var(--switch-off);
+  transition: background .2s;
+}
+.switch span::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transition: transform .2s;
+}
+.switch input:checked + span { background: #34c759; }
+.switch input:checked + span::after { transform: translateX(13px); }
+.switch input:disabled + span { opacity: .4; }
+
+/* Wallpaper stage */
+.stage {
+  position: relative; border-radius: 18px; overflow: hidden;
+  background: var(--wallpaper);
+  box-shadow: 0 0 0 .5px var(--sep);
+}
+
+/* Hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.hero .stage { min-height: 560px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 16px 14px; }
+.readout { position: absolute; left: 20px; top: 18px; right: 20px; display: grid; gap: 6px; }
+.readout div {
+  display: flex; gap: 10px; align-items: baseline;
+  font-size: 12px; color: var(--caption);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+}
+:root:not([data-theme="dark"]) .readout div { color: rgba(10, 20, 50, .78); text-shadow: none; }
+.readout b { font-weight: 600; min-width: 84px; }
+
+.dock {
+  position: relative; display: flex; align-items: flex-end;
+  padding: 5px 5px 0; border-radius: calc(var(--icon) * .36);
+  background: var(--dock-bg);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: var(--dock-shadow);
+  outline: .5px solid var(--dock-border); outline-offset: -.5px;
+}
+.dock .tile { position: relative; width: var(--icon); padding-bottom: 9px; display: flex; flex-direction: column; align-items: center; }
+.dock .tile canvas, .dock .tile img { width: var(--icon); height: var(--icon); display: block; }
+.dock .tile .dot { position: absolute; bottom: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--dot); }
+.dock .divider { width: .5px; align-self: stretch; margin: 8px 4px 14px; background: var(--dot); opacity: .35; }
+.tip {
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%) translateY(4px);
+  padding: 3px 11px 4px; border-radius: 9px; white-space: nowrap;
+  background: var(--tip-bg); color: var(--tip-text); font-size: 13px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .18), 0 0 0 .5px var(--tip-border);
+  opacity: 0; pointer-events: none; transition: opacity .12s, transform .12s;
+}
+.tip::after {
+  content: ""; position: absolute; left: 50%; top: 100%; width: 10px; height: 10px;
+  transform: translate(-50%, -6px) rotate(45deg); background: var(--tip-bg); border-radius: 2px;
+}
+.tile:hover .tip, .tile.forced .tip { opacity: 1; transform: translateX(-50%); }
+
+.panel {
+  background: var(--panel); border-radius: 14px; padding: 4px 0;
+  box-shadow: 0 0 0 .5px var(--sep), 0 1px 3px rgba(0, 0, 0, .04);
+}
+.panel h4 { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: none; margin: 14px 16px 4px; }
+.row { display: flex; align-items: center; gap: 12px; padding: 7px 16px; min-height: 36px; }
+.row + .row { border-top: .5px solid var(--sep); }
+.row label.name { margin-right: auto; }
+.row.child { padding-left: 32px; }
+.row.child label.name { color: var(--text2); }
+.row .hint { display: block; font-size: 11px; color: var(--text3); }
+
+.appdata { display: grid; gap: 10px; margin-top: 12px; }
+.appcard { background: var(--panel); border-radius: 14px; padding: 12px 16px 10px; box-shadow: 0 0 0 .5px var(--sep); }
+.appcard header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.appcard header img { width: 22px; height: 22px; }
+.appcard header strong { font-size: 13px; margin-right: auto; }
+.presets { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.presets button {
+  appearance: none; border: 0; font: inherit; font-size: 11px; padding: 2px 8px; border-radius: 6px;
+  background: var(--control); color: var(--text); cursor: default;
+}
+.presets button:active { background: var(--accent); color: #fff; }
+.slider { display: grid; grid-template-columns: 74px 1fr 40px; align-items: center; gap: 8px; font-size: 12px; color: var(--text2); }
+.slider input[type=range] { width: 100%; accent-color: var(--accent); }
+.slider output { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+.slider input[type=checkbox] { margin: 0 4px 0 0; accent-color: var(--accent); }
+select {
+  font: inherit; font-size: 12px; color: var(--text); background: var(--control);
+  border: 0; border-radius: 6px; padding: 2px 6px;
+}
+
+/* Galleries */
+.grid { display: grid; gap: 0; padding: 18px 20px 20px; }
+.grid .colhead { font-size: 11px; font-weight: 600; color: var(--caption); text-align: center; padding-bottom: 6px; }
+:root:not([data-theme="dark"]) .grid .colhead,
+:root:not([data-theme="dark"]) .grid .rowhead { color: rgba(10, 20, 50, .72); }
+.grid .rowhead { font-size: 12px; font-weight: 600; color: var(--caption); display: flex; align-items: center; }
+.grid .cell { display: flex; flex-direction: column; align-items: center; padding: 6px 0; }
+.grid .cell canvas { display: block; }
+.grid .cell small { font-size: 11px; color: var(--caption2); margin-top: 2px; text-align: center; }
+:root:not([data-theme="dark"]) .grid .cell small { color: rgba(10, 20, 50, .55); }
+.cursor {
+  position: absolute; width: 14px; height: 21px; pointer-events: none;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 21'%3E%3Cpath d='M1 1v16.5l4-3.8 2.6 6.1 2.6-1.1-2.6-6H13z' fill='%23000' stroke='%23fff' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card { display: flex; gap: 14px; align-items: center; padding: 12px 14px; border-radius: 14px; background: var(--panel); box-shadow: 0 0 0 .5px var(--sep); }
+.card .thumb { flex: none; border-radius: 12px; background: var(--wallpaper); padding: 4px; }
+.card .thumb canvas { display: block; }
+.card .facts { font-size: 12px; color: var(--text2); }
+.card .facts strong { display: block; font-size: 13px; color: var(--text); margin-bottom: 2px; }
+.card .facts em { font-style: normal; color: var(--text); }
+
+.tag { display: inline-block; font-size: 10px; font-weight: 600; color: var(--text2); border: .5px solid var(--sep); border-radius: 4px; padding: 0 4px; margin-left: 6px; }
+
+@media (max-width: 960px) {
+  .hero { grid-template-columns: 1fr; }
+  .grid { overflow-x: auto; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Overglaze · Dock 用量图标预览</h1>
+  <div class="group">外观 <div class="seg" id="theme"></div></div>
+  <div class="group"><label for="sysReduce">模拟系统「减弱动态效果」</label> <span class="switch"><input type="checkbox" id="sysReduce"><span></span></span></div>
+</header>
+
+<main>
+  <section>
+    <h2>交互预览</h2>
+    <p class="lead">把鼠标移到 Dock 图标上看悬停效果。右侧是 Overglaze 的设置，下方可以给每个 App 模拟账号返回的用量数据。顶部列出每个图标当前选中的额度和原因。</p>
+    <div class="hero">
+      <div>
+        <div class="stage" id="heroStage">
+          <div class="readout" id="readout"></div>
+          <div class="dock" id="dock"></div>
+        </div>
+        <div class="slider" style="grid-template-columns: 74px 1fr 40px; margin: 12px 4px 0; max-width: 420px;">
+          Dock 大小 <input type="range" id="dockSize" min="40" max="128" value="76"><output id="dockSizeOut"></output>
+        </div>
+        <div class="appdata" id="appdata"></div>
+      </div>
+      <div class="panel" id="settings"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>用量档位</h2>
+    <p class="lead">用量警告开启（默认）。已用 75% 进入警告，90% 进入危险，用尽也算危险。水位、百分比标签和倒计时横条都取自水色，一起变色；正常档保留各 App 自己的水色。按默认设置，危险和用尽时倒计时一直显示。</p>
+    <div class="stage"><div class="grid" id="g-levels"></div></div>
+    <h3 class="sub">用量警告关闭：水色始终是 App 自己的颜色</h3>
+    <div class="stage"><div class="grid" id="g-levels-off"></div></div>
+  </section>
+
+  <section>
+    <h2>倒计时显示规则</h2>
+    <p class="lead">「悬停显示」下有两个子选项：额度用尽时一直显示、危险档时一直显示，默认都开。后者只在用量警告开启时可用。</p>
+    <div class="seg" id="cdApp" style="margin-bottom: 12px;"></div>
+    <div class="stage"><div class="grid" id="g-countdown"></div></div>
+  </section>
+
+  <section>
+    <h2>数值方向</h2>
+    <p class="lead">「已用」时水位随用量上涨；「剩余」时满额为 100%，水位随用量下降。警告档位永远按已用计算，所以同一份用量在两种方向下颜色相同。</p>
+    <div class="stage"><div class="grid" id="g-direction"></div></div>
+  </section>
+
+  <section>
+    <h2>水位与百分比开关</h2>
+    <p class="lead">水位和百分比可以分别关闭，默认都开。只开一个时，用量警告的颜色由剩下的那个承担：只有百分比时，标签底变成焦糖色或深红色。以下是已用 81%（警告）的状态。</p>
+    <div class="stage"><div class="grid" id="g-parts"></div></div>
+  </section>
+
+  <section>
+    <h2>倒计时大小</h2>
+    <p class="lead">标准和大两档，默认标准。标准字号是图标主体边长的 14%，横条高 21%；大是 17.5%，横条高 25%，给 Dock 设得较小的用户。</p>
+    <h3 class="sub">放大查看（128 pt）</h3>
+    <div class="stage"><div class="grid" id="g-cd-large"></div></div>
+    <h3 class="sub">小 Dock（48 pt）</h3>
+    <div class="stage"><div class="grid" id="g-cd-small"></div></div>
+  </section>
+
+  <section>
+    <h2>百分比大小</h2>
+    <p class="lead">小、中、大三档，默认中。字号分别是图标主体边长的 15%、19%、23%；标签贴住左下角，外侧圆角与图标圆角重合，内边距随字号等比缩放。</p>
+    <h3 class="sub">放大查看（128 pt）</h3>
+    <div class="stage"><div class="grid" id="g-size-large"></div></div>
+    <h3 class="sub">实际 Dock 尺寸（64 pt）</h3>
+    <div class="stage"><div class="grid" id="g-size-dock"></div></div>
+  </section>
+
+  <section>
+    <h2>水面动态</h2>
+    <p class="lead">持续、悬停时、静止三档，默认悬停时：鼠标悬停时晃动，用量数字变化时晃一下再停，其余时间静止，空闲时不耗电。选持续或悬停时，可以跟随系统「减弱动态效果」（默认开）：系统开启后，水面保持静止，水位直接变到新值。倒计时的淡入淡出和颜色过渡不算位移，照常保留。前四列按系统未开启减弱动态效果展示；交互预览和其余区域跟随页面顶部的模拟开关，它的初始值读自本机系统设置。</p>
+    <div class="stage"><div class="grid" id="g-motion"></div></div>
+  </section>
+
+  <section>
+    <h2>显示哪个额度</h2>
+    <p class="lead">先按设置选额度池，再在池里选窗口：有 5 小时窗口就显示 5 小时；没有就显示周限额。任一窗口用满时进入用尽状态，显示挡住你的窗口，多个窗口都满时取重置更晚的。以下都是 Claude 账号的例子。</p>
+    <div class="cards" id="g-pick"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Design tokens
+// ---------------------------------------------------------------------------
+
+// Icon body inside the 1024 canvas (macOS icon grid): 824 pt square at 100 pt.
+const BODY_INSET = 100 / 1024;
+const BODY_SIZE = 824 / 1024;
+
+const APPS = {
+  chatgpt: { name: "ChatGPT", water: ["#a6d3ef", "#4a93c4", "#256484"] },
+  claude: { name: "Claude", water: ["#e8b8a0", "#b84a26", "#833214"] },
+  antigravity: { name: "Antigravity", water: ["#dcdcff", "#6b6ee6", "#3c3ea6"] },
+};
+const LIVE = ["chatgpt", "claude", "antigravity"];
+
+// A palette is [surface, deep, shade]: the water runs from surface to deep;
+// the label and the countdown bar are the shade color laid over the icon at
+// partial opacity, so they take the water's hue. Warning palettes replace the
+// app's palette.
+const LEVEL_WATER = {
+  warning: ["#ffd98a", "#ec9a06", "#8a4a00"],
+  danger: ["#ff6f6a", "#c8151b", "#8a0f14"],
+};
+
+// Normal vs warning/danger. Warnings blend the water in harder so it still
+// reads on icons of a similar hue (amber water on Claude's orange), and the
+// label and bar get more opaque so white text stays legible on warm shades.
+const EMPHASIS = {
+  tint: [0.3, 0.5],
+  label: [0.75, 0.85],
+  bar: [0.5, 0.65],
+};
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// Sizes as fractions of the icon body edge.
+const LABEL_SIZE = { S: 0.15, M: 0.19, L: 0.23 };
+const COUNTDOWN = { standard: { font: 0.14, bar: 0.21 }, large: { font: 0.175, bar: 0.25 } };
+
+const WARNING_AT = 75;
+const DANGER_AT = 90;
+
+// ---------------------------------------------------------------------------
+// Settings
+// ---------------------------------------------------------------------------
+
+const settings = {
+  showWater: true,
+  showPercent: true,
+  direction: "used",          // used | remaining
+  countdown: "hover",         // hover | always
+  countdownSize: "standard",  // standard | large
+  keepWhenExhausted: true,
+  keepWhenDanger: true,
+  warning: true,
+  size: "M",
+  motion: "hover",            // always | hover | still
+  followReduceMotion: true,
+  // Environment, not a setting: the system Accessibility > Motion switch.
+  systemReduceMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+  theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+};
+
+// ---------------------------------------------------------------------------
+// Usage data and selection rules
+// ---------------------------------------------------------------------------
+
+const H = 3600, D = 86400;
+const now0 = Date.now();
+const win = (used, resetIn) => ({ used, resetAt: now0 + resetIn * 1000 });
+
+// Each app: pools -> windows. `five` or `week` may be null.
+const data = {
+  chatgpt: { pool: "main", pools: { main: { label: "默认", five: win(37, 2 * H + 14 * 60), week: win(48, 1 * D + 18 * H) } } },
+  claude: {
+    pool: "all",
+    pools: {
+      all: { label: "全模型", five: win(42, 3 * H + 5 * 60), week: win(55, 1 * D + 18 * H) },
+      fable: { label: "Fable", five: null, week: win(81, 4 * D + 2 * H) },
+    },
+  },
+  antigravity: {
+    pool: "gemini",
+    pools: {
+      gemini: { label: "Gemini 模型", five: win(57, 1 * H + 40 * 60), week: win(62, 3 * D + 4 * H) },
+      other: { label: "Claude 与 GPT 模型", five: win(18, 4 * H + 10 * 60), week: win(33, 3 * D + 4 * H) },
+    },
+  },
+};
+
+const secondsLeft = (w) => Math.max(0, (w.resetAt - Date.now()) / 1000);
+
+function pickWindow(pool) {
+  const windows = [["five", pool.five], ["week", pool.week]].filter(([, w]) => w);
+  const full = windows.filter(([, w]) => w.used >= 100);
+  if (full.length) {
+    full.sort((a, b) => b[1].resetAt - a[1].resetAt);
+    const [key, w] = full[0];
+    return { key, w, exhausted: true, why: full.length > 1 ? "多个窗口用满，取重置更晚的" : "该窗口用满" };
+  }
+  if (pool.five) return { key: "five", w: pool.five, exhausted: false, why: "有 5 小时窗口" };
+  return { key: "week", w: pool.week, exhausted: false, why: "没有 5 小时窗口" };
+}
+
+function levelOf(used, exhausted, s) {
+  if (!s.warning) return "normal";
+  if (exhausted || used >= DANGER_AT) return "danger";
+  if (used >= WARNING_AT) return "warning";
+  return "normal";
+}
+
+function countdownVisible(state, hover, s) {
+  if (s.countdown === "always" || hover) return true;
+  if (state.exhausted && s.keepWhenExhausted) return true;
+  if (s.warning && state.level === "danger" && s.keepWhenDanger) return true;
+  return false;
+}
+
+function formatCountdown(sec) {
+  const d = Math.floor(sec / D), h = Math.floor((sec % D) / H), m = Math.floor((sec % H) / 60);
+  if (sec >= D) return `${d}d ${h}h`;
+  if (sec >= H) return `${h}h ${m}m`;
+  return `${Math.max(1, Math.ceil(sec / 60))}m`;
+}
+
+function resolve(pool, s) {
+  const pick = pickWindow(pool);
+  const used = Math.min(100, pick.w.used);
+  const level = levelOf(used, pick.exhausted, s);
+  return { ...pick, used, level, exhausted: pick.exhausted };
+}
+
+// ---------------------------------------------------------------------------
+// Images
+// ---------------------------------------------------------------------------
+
+const images = {};
+function loadImage(src) {
+  return new Promise((ok, fail) => {
+    const img = new Image();
+    img.onload = () => ok(img);
+    img.onerror = () => fail(new Error(`missing ${src} — run prepare.sh`));
+    img.src = src;
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Color helpers
+// ---------------------------------------------------------------------------
+
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const rgb = (c, a = 1) => `rgba(${c.map((v) => Math.round(v)).join(",")},${a})`;
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const approach = (cur, target, k) => cur.map((v, i) => v + (target[i] - v) * k);
+const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 0.5);
+
+// ---------------------------------------------------------------------------
+// Live icon renderer
+// ---------------------------------------------------------------------------
+
+const views = new Set();
+
+class LiveIcon {
+  // input(): { pool, hover, s } — read every frame.
+  constructor(appId, cssSize, input) {
+    this.appId = appId;
+    this.input = input;
+    this.canvas = document.createElement("canvas");
+    this.overlay = document.createElement("canvas");
+    this.under = document.createElement("canvas");
+    this.setSize(cssSize);
+    this.visible = true;
+    this.fill = null;
+    this.palette = null;
+    this.tint = null;
+    this.barAlpha = 0;
+    this.boost = 0;
+    this.phase = Math.random() * 10;
+    this.dirty = true;
+    this.lastText = "";
+    views.add(this);
+    observer.observe(this.canvas);
+  }
+
+  setSize(css) {
+    const px = Math.round(css * devicePixelRatio);
+    this.css = css;
+    for (const c of [this.canvas, this.overlay, this.under]) { c.width = px; c.height = px; }
+    this.canvas.style.width = this.canvas.style.height = css + "px";
+    this.dirty = true;
+  }
+
+  step(dt, t) {
+    const { pool, hover, s } = this.input();
+    const st = resolve(pool, s);
+    const shown = s.direction === "used" ? st.used : 100 - st.used;
+    const fillTarget = shown / 100;
+
+    // Level transitions ease over ~0.5 s; value changes ease over ~0.6 s.
+    const kColor = 1 - Math.exp(-dt / 0.16);
+    const kFill = 1 - Math.exp(-dt / 0.2);
+    const water = (st.level === "normal" ? APPS[this.appId].water : LEVEL_WATER[st.level]).map(hex);
+    const tint = st.level === "normal" ? 0 : 1;
+    let changed = this.dirty;
+
+    if (this.fill === null) { this.fill = fillTarget; this.palette = water; this.tint = tint; changed = true; }
+    // With Reduce Motion in effect the water is still and jumps to the new level.
+    const reduced = s.followReduceMotion && s.systemReduceMotion;
+    const motion = reduced ? "still" : s.motion;
+    if (reduced && this.fill !== fillTarget) { this.fill = fillTarget; changed = true; }
+    if (Math.abs(this.fill - fillTarget) > 0.0005) {
+      this.fill += (fillTarget - this.fill) * kFill;
+      this.boost = Math.min(1, this.boost + dt * 3);
+      changed = true;
+    } else this.fill = fillTarget;
+    if (this.palette.some((c, i) => !near(c, water[i]))) {
+      this.palette = this.palette.map((c, i) => approach(c, water[i], kColor));
+      changed = true;
+    }
+    if (Math.abs(this.tint - tint) > 0.002) { this.tint += (tint - this.tint) * kColor; changed = true; } else this.tint = tint;
+
+    const barTarget = countdownVisible(st, hover, s) ? 1 : 0;
+    if (this.barAlpha !== barTarget) {
+      this.barAlpha = barTarget > this.barAlpha ? Math.min(1, this.barAlpha + dt / 0.18) : Math.max(0, this.barAlpha - dt / 0.22);
+      changed = true;
+    }
+
+    const base = motion === "always" ? 1 : motion === "hover" && hover ? 1 : 0;
+    this.boost *= Math.exp(-dt / 1.2);
+    const amp = motion === "still" ? 0 : Math.min(1, base + this.boost);
+    if (amp > 0.002 || (this.amp ?? 0) > 0.002) changed = true;
+    this.amp = amp;
+    this.phase += dt;
+
+    const label = `${Math.round(shown)}%`;
+    const countdown = formatCountdown(secondsLeft(st.w));
+    if (label + countdown !== this.lastText) { this.lastText = label + countdown; changed = true; }
+
+    if (changed && this.visible) this.draw(label, countdown, s);
+    this.dirty = false;
+  }
+
+  surface(x, y0, S, B) {
+    const t = this.phase, a = this.amp;
+    if (a <= 0) return y0;
+    const u = x / S;
+    return y0
+      + a * B * (0.009 * Math.sin(u * 7.2 + t * 2.1) + 0.005 * Math.sin(u * 15.5 - t * 3.3))
+      + a * (x - S / 2) * 0.035 * Math.sin(t * 1.15);
+  }
+
+  draw(label, countdown, s) {
+    const ctx = this.canvas.getContext("2d");
+    const o = this.overlay.getContext("2d");
+    const S = this.canvas.width;
+    const B = S * BODY_SIZE, L = S * BODY_INSET, T = L, R = L + B, Bot = T + B;
+    const img = images[this.appId], mask = images[this.appId + "-mask"];
+
+    ctx.clearRect(0, 0, S, S);
+    ctx.drawImage(img, 0, 0, S, S);
+    o.clearRect(0, 0, S, S);
+
+    const top = rgb(this.palette[0]), deep = rgb(this.palette[1]);
+
+    // Water
+    if (s.showWater && this.fill > 0.001) {
+      const full = this.fill >= 0.999;
+      const y0 = full ? T - B * 0.06 : Bot - this.fill * B;
+      const step = Math.max(2, Math.round(S / 64));
+      const pts = [];
+      for (let x = L - step; x <= R + step; x += step) pts.push([x, this.surface(x, y0, S, B)]);
+
+      const u = this.under.getContext("2d");
+      u.globalCompositeOperation = "source-over";
+      u.clearRect(0, 0, S, S);
+      u.drawImage(img, 0, 0, S, S);
+      // Refraction: content below the surface is displaced and wobbles.
+      const minY = Math.max(0, Math.min(...pts.map((p) => p[1])) - 2);
+      const scale = img.width / S, strip = Math.max(1, Math.round(devicePixelRatio));
+      const dy = B * 0.022;
+      for (let y = Math.floor(minY); y < Bot; y += strip) {
+        const dx = B * 0.012 + this.amp * B * 0.006 * Math.sin(y / B * 22 + this.phase * 2.4);
+        u.drawImage(img, 0, (y - dy) * scale, img.width, strip * scale, dx, y, S, strip);
+      }
+      const grad = u.createLinearGradient(0, y0, 0, Bot);
+      grad.addColorStop(0, top);
+      grad.addColorStop(1, deep);
+      u.globalCompositeOperation = "multiply";
+      u.fillStyle = grad;
+      u.fillRect(0, 0, S, S);
+      u.globalCompositeOperation = "source-atop";
+      u.globalAlpha = lerp(...EMPHASIS.tint, this.tint);
+      u.fillRect(0, 0, S, S);
+      u.globalAlpha = 1;
+
+      o.save();
+      o.beginPath();
+      o.moveTo(pts[0][0], S);
+      for (const [x, y] of pts) o.lineTo(x, y);
+      o.lineTo(pts[pts.length - 1][0], S);
+      o.closePath();
+      o.clip();
+      o.drawImage(this.under, 0, 0);
+      // Light band just under the surface.
+      const band = o.createLinearGradient(0, y0, 0, y0 + B * 0.07);
+      band.addColorStop(0, "rgba(255,255,255,0.28)");
+      band.addColorStop(1, "rgba(255,255,255,0)");
+      o.fillStyle = band;
+      o.fillRect(0, y0 - B * 0.05, S, B * 0.14);
+      o.restore();
+
+      if (!full) {
+        o.save();
+        o.beginPath();
+        pts.forEach(([x, y], i) => (i ? o.lineTo(x, y) : o.moveTo(x, y)));
+        o.lineWidth = Math.max(devicePixelRatio * 0.9, B * 0.0075);
+        o.strokeStyle = "rgba(255,255,255,0.95)";
+        o.shadowColor = "rgba(255,255,255,0.7)";
+        o.shadowBlur = B * 0.012;
+        o.stroke();
+        o.restore();
+      }
+    }
+
+    // Soft shadow under white text keeps it legible on light shades.
+    const textShadow = () => {
+      o.shadowColor = "rgba(0,0,0,0.28)";
+      o.shadowBlur = B * 0.014;
+      o.shadowOffsetY = B * 0.004;
+    };
+    const shade = (part) => rgb(this.palette[2], lerp(...EMPHASIS[part], this.tint));
+
+    // Countdown bar
+    if (this.barAlpha > 0.001) {
+      const size = COUNTDOWN[s.countdownSize];
+      const barH = B * size.bar;
+      o.save();
+      o.globalAlpha = this.barAlpha;
+      o.fillStyle = shade("bar");
+      o.fillRect(L - 2, T - 2, B + 4, barH + 2);
+      o.font = `700 ${B * size.font}px "OG Rounded"`;
+      o.textAlign = "center";
+      o.textBaseline = "alphabetic";
+      const m = o.measureText(countdown);
+      o.fillStyle = "#fff";
+      textShadow();
+      o.fillText(countdown, L + B / 2, T + barH / 2 + m.actualBoundingBoxAscent / 2 + B * 0.008);
+      o.restore();
+    }
+
+    // Percentage label
+    if (s.showPercent) {
+      const fs = B * LABEL_SIZE[s.size];
+      o.font = `700 ${fs}px "OG Rounded"`;
+      o.textAlign = "left";
+      o.textBaseline = "alphabetic";
+      const m = o.measureText(label);
+      const cap = o.measureText("0").actualBoundingBoxAscent;
+      const padL = B * 0.06 + fs * 0.45, padR = fs * 0.3, padT = fs * 0.28, padB = B * 0.035 + fs * 0.2;
+      const baseline = Bot - padB;
+      const x0 = L - 2, x1 = L + padL + m.width + padR, y0 = baseline - cap - padT, y1 = Bot + 2;
+      const r = (y1 - y0) * 0.16;
+      o.beginPath();
+      o.moveTo(x0, y0);
+      o.lineTo(x1 - r, y0);
+      o.arcTo(x1, y0, x1, y0 + r, r);
+      o.lineTo(x1, y1);
+      o.lineTo(x0, y1);
+      o.closePath();
+      o.fillStyle = shade("label");
+      o.fill();
+      o.save();
+      o.fillStyle = "#fff";
+      textShadow();
+      o.fillText(label, L + padL, baseline);
+      o.restore();
+    }
+
+    o.globalCompositeOperation = "destination-in";
+    o.drawImage(mask, 0, 0, S, S);
+    o.globalCompositeOperation = "source-over";
+    ctx.drawImage(this.overlay, 0, 0);
+  }
+}
+
+const observer = new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    for (const v of views) if (v.canvas === e.target) { v.visible = e.isIntersecting; if (v.visible) v.dirty = true; }
+  }
+});
+
+function invalidateAll() { for (const v of views) v.dirty = true; }
+
+// Finishes every running transition at once (for exporting stills).
+window.settle = () => {
+  for (let i = 0; i < 6; i++) for (const v of views) {
+    const visible = v.visible;
+    v.visible = true; v.dirty = true; v.step(1, 0); v.visible = visible;
+  }
+};
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  for (const v of views) v.step(dt, now / 1000);
+  requestAnimationFrame(frame);
+}
+
+// ---------------------------------------------------------------------------
+// UI helpers
+// ---------------------------------------------------------------------------
+
+function el(tag, props = {}, ...children) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") n.className = v;
+    else if (k === "style") n.style.cssText = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  for (const c of children) if (c != null) n.append(c);
+  return n;
+}
+
+function segmented(container, options, get, set) {
+  container.replaceChildren();
+  const buttons = options.map(([value, text]) => {
+    const b = el("button", { type: "button", onclick: () => { set(value); sync(); } }, text);
+    b.dataset.value = value;
+    container.append(b);
+    return b;
+  });
+  const sync = () => buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === String(get()))));
+  sync();
+  return { sync, buttons };
+}
+
+function toggle(get, set) {
+  const input = el("input", { type: "checkbox" });
+  input.checked = get();
+  input.addEventListener("change", () => set(input.checked));
+  return { node: el("span", { class: "switch" }, input, el("span")), input };
+}
+
+// ---------------------------------------------------------------------------
+// Page: header
+// ---------------------------------------------------------------------------
+
+function applyTheme() { document.documentElement.dataset.theme = settings.theme; }
+segmented(document.getElementById("theme"), [["light", "浅色"], ["dark", "深色"]], () => settings.theme, (v) => { settings.theme = v; applyTheme(); });
+{
+  const sys = document.getElementById("sysReduce");
+  const media = matchMedia("(prefers-reduced-motion: reduce)");
+  const apply = (v) => { settings.systemReduceMotion = sys.checked = v; invalidateAll(); window.refreshSettings?.(); };
+  sys.checked = settings.systemReduceMotion;
+  sys.addEventListener("change", () => apply(sys.checked));
+  media.addEventListener("change", (e) => apply(e.matches));
+}
+applyTheme();
+
+// ---------------------------------------------------------------------------
+// Page: hero Dock
+// ---------------------------------------------------------------------------
+
+const hover = {};
+const heroIcons = [];
+
+function buildDock() {
+  const dock = document.getElementById("dock");
+  const size = +document.getElementById("dockSize").value;
+  document.getElementById("dockSizeOut").textContent = size;
+  dock.style.setProperty("--icon", size + "px");
+  dock.replaceChildren();
+  const plain = (id, name) => el("div", { class: "tile" }, el("div", { class: "tip" }, name), el("img", { src: `local/${id}.png`, alt: "" }), el("span", { class: "dot" }));
+  dock.append(plain("finder", "访达"), plain("safari", "Safari 浏览器"));
+  for (const id of LIVE) {
+    let icon = heroIcons.find((v) => v.appId === id);
+    if (!icon) {
+      icon = new LiveIcon(id, size, () => ({ pool: data[id].pools[data[id].pool], hover: !!hover[id], s: settings }));
+      heroIcons.push(icon);
+    } else icon.setSize(size);
+    const tile = el("div", { class: "tile", onpointerenter: () => (hover[id] = true), onpointerleave: () => (hover[id] = false) },
+      el("div", { class: "tip" }, APPS[id].name), icon.canvas, el("span", { class: "dot" }));
+    dock.append(tile);
+  }
+  dock.append(el("div", { class: "divider" }), plain("settings", "系统设置"));
+}
+document.getElementById("dockSize").addEventListener("input", buildDock);
+
+function renderReadout() {
+  const box = document.getElementById("readout");
+  box.replaceChildren(...LIVE.map((id) => {
+    const pool = data[id].pools[data[id].pool];
+    const st = resolve(pool, settings);
+    const name = st.key === "five" ? "5 小时窗口" : "周限额";
+    const level = { normal: "正常", warning: "警告", danger: "危险" }[st.level];
+    const state = st.exhausted ? "用尽" : level;
+    const poolName = Object.keys(data[id].pools).length > 1 ? ` · ${pool.label}` : "";
+    return el("div", {}, el("b", {}, APPS[id].name),
+      `${name}${poolName} · 已用 ${st.used}% · ${formatCountdown(secondsLeft(st.w))} 后重置 · ${state}（${st.why}）`);
+  }));
+}
+setInterval(renderReadout, 1000);
+
+function buildSettings() {
+  const panel = document.getElementById("settings");
+  panel.replaceChildren();
+  const row = (name, control, opts = {}) => el("div", { class: "row" + (opts.child ? " child" : "") },
+    el("label", { class: "name" }, name, opts.hint ? el("span", { class: "hint" }, opts.hint) : null), control);
+
+  const segFor = (options, key, after) => {
+    const box = el("div", { class: "seg" });
+    segmented(box, options, () => settings[key], (v) => { settings[key] = v; after && after(); refresh(); });
+    return box;
+  };
+
+  const exhausted = toggle(() => settings.keepWhenExhausted, (v) => { settings.keepWhenExhausted = v; refresh(); });
+  const danger = toggle(() => settings.keepWhenDanger, (v) => { settings.keepWhenDanger = v; refresh(); });
+  const warning = toggle(() => settings.warning, (v) => { settings.warning = v; refresh(); });
+  const water = toggle(() => settings.showWater, (v) => { settings.showWater = v; refresh(); });
+  const percent = toggle(() => settings.showPercent, (v) => { settings.showPercent = v; refresh(); });
+  const sizeRow = row("百分比大小", segFor([["S", "小"], ["M", "中"], ["L", "大"]], "size"), { child: true });
+  const follow = toggle(() => settings.followReduceMotion, (v) => { settings.followReduceMotion = v; refresh(); });
+  const followHint = el("span", { class: "hint" });
+  const followRow = el("div", { class: "row child" },
+    el("label", { class: "name" }, "跟随系统「减弱动态效果」", followHint), follow.node);
+
+  const childRows = [
+    row("额度用尽时一直显示", exhausted.node, { child: true }),
+    row("危险档时一直显示", danger.node, { child: true, hint: "需开启用量警告" }),
+  ];
+
+  panel.append(
+    el("h4", {}, "用量"),
+    row("显示水位", water.node),
+    row("显示百分比", percent.node),
+    sizeRow,
+    row("数值方向", segFor([["used", "已用"], ["remaining", "剩余"]], "direction")),
+    row("水面动态", segFor([["always", "持续"], ["hover", "悬停时"], ["still", "静止"]], "motion")),
+    followRow,
+    row("用量警告", warning.node, { hint: "已用 75% 变琥珀色，90% 变红色" }),
+    el("h4", {}, "重置倒计时"),
+    row("大小", segFor([["standard", "标准"], ["large", "大"]], "countdownSize")),
+    row("显示方式", segFor([["hover", "悬停显示"], ["always", "常显"]], "countdown")),
+    ...childRows,
+  );
+
+  function refresh() {
+    const hoverMode = settings.countdown === "hover";
+    childRows.forEach((r) => (r.style.display = hoverMode ? "" : "none"));
+    sizeRow.style.display = settings.showPercent ? "" : "none";
+    followRow.style.display = settings.motion === "still" ? "none" : "";
+    followHint.textContent = `系统当前${settings.systemReduceMotion ? "已开启" : "未开启"}减弱动态效果`;
+    danger.input.disabled = !settings.warning;
+    invalidateAll();
+    renderReadout();
+  }
+  window.refreshSettings = refresh;
+  refresh();
+}
+
+const PRESETS = [
+  ["正常", { five: 37, week: 48 }],
+  ["警告", { five: 81, week: 60 }],
+  ["危险", { five: 93, week: 70 }],
+  ["5 小时用尽", { five: 100, week: 72 }],
+  ["周限额用尽", { five: 30, week: 100 }],
+  ["仅周限额", { five: null, week: 44 }],
+];
+
+function buildAppData() {
+  const box = document.getElementById("appdata");
+  box.replaceChildren();
+  for (const id of LIVE) {
+    const d = data[id];
+    const card = el("div", { class: "appcard" });
+    const body = el("div");
+    const header = el("header", {}, el("img", { src: `local/${id}.png`, alt: "" }), el("strong", {}, APPS[id].name));
+    if (Object.keys(d.pools).length > 1) {
+      const sel = el("select", { onchange: (e) => { d.pool = e.target.value; drawBody(); invalidateAll(); renderReadout(); } },
+        ...Object.entries(d.pools).map(([k, p]) => el("option", { value: k }, `额度池：${p.label}`)));
+      sel.value = d.pool;
+      header.append(sel);
+    }
+    card.append(header, el("div", { class: "presets" }, ...PRESETS.map(([name, p]) => el("button", {
+      type: "button",
+      onclick: () => {
+        const pool = d.pools[d.pool];
+        pool.five = p.five === null ? null : win(p.five, pool.five ? secondsLeft(pool.five) : 2 * H + 14 * 60);
+        pool.week = win(p.week, pool.week ? secondsLeft(pool.week) : 1 * D + 18 * H);
+        drawBody(); renderReadout();
+      },
+    }, name))), body);
+
+    function drawBody() {
+      const pool = d.pools[d.pool];
+      const line = (key, title, defReset) => {
+        const w = pool[key];
+        const out = el("output", {}, w ? `${w.used}%` : "—");
+        const range = el("input", { type: "range", min: 0, max: 100, value: w ? w.used : 0 });
+        range.disabled = !w;
+        range.addEventListener("input", () => { pool[key].used = +range.value; out.textContent = range.value + "%"; renderReadout(); });
+        const has = el("input", { type: "checkbox" });
+        has.checked = !!w;
+        has.addEventListener("change", () => {
+          pool[key] = has.checked ? win(30, defReset) : null;
+          if (!pool.five && !pool.week) { pool[key] = win(30, defReset); has.checked = true; }
+          drawBody(); renderReadout();
+        });
+        return el("div", { class: "slider" }, el("label", {}, has, title), range, out);
+      };
+      body.replaceChildren(line("five", "5 小时", 2 * H + 14 * 60), line("week", "周限额", 1 * D + 18 * H));
+    }
+    drawBody();
+    box.append(card);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Page: galleries
+// ---------------------------------------------------------------------------
+
+const ICON_PX = 128;
+const fixedPool = (five, week = 50, fiveReset = 2 * H + 14 * 60, weekReset = 1 * D + 18 * H) => ({
+  five: five === null ? null : win(five, fiveReset),
+  week: week === null ? null : win(week, weekReset),
+});
+
+// rows/cols: [{ label, ...props }]; cell(r, c) -> { app, pool, hover, override, note }
+function grid(id, rows, cols, cell, size = ICON_PX) {
+  const g = document.getElementById(id);
+  g.replaceChildren();
+  g.style.gridTemplateColumns = `120px repeat(${cols.length}, minmax(${size + 16}px, 1fr))`;
+  g.append(el("div"), ...cols.map((c) => el("div", { class: "colhead" }, c.label)));
+  for (const r of rows) {
+    g.append(el("div", { class: "rowhead" }, r.label));
+    for (const c of cols) {
+      const spec = cell(r, c);
+      const icon = new LiveIcon(spec.app, size, () => ({ pool: spec.pool, hover: !!spec.hover, s: { ...settings, ...spec.override } }));
+      const wrap = el("div", { style: "position: relative" }, icon.canvas);
+      if (spec.hover) wrap.append(el("span", { class: "cursor", style: `left:${size * 0.58}px; top:${size * 0.5}px` }));
+      g.append(el("div", { class: "cell" }, wrap, spec.note ? el("small", {}, spec.note) : null));
+    }
+  }
+}
+
+const appRows = LIVE.map((id) => ({ label: APPS[id].name, app: id }));
+const levelCols = [
+  { label: "正常 · 已用 37%", five: 37 },
+  { label: "警告 · 已用 81%", five: 81 },
+  { label: "危险 · 已用 93%", five: 93 },
+  { label: "用尽 · 5 小时窗口", five: 100, fiveReset: 1 * H + 12 * 60 },
+];
+
+grid("g-levels", appRows, levelCols, (r, c) => ({ app: r.app, pool: fixedPool(c.five, 60, c.fiveReset), override: { warning: true } }));
+grid("g-levels-off", appRows, levelCols, (r, c) => ({ app: r.app, pool: fixedPool(c.five, 60, c.fiveReset), override: { warning: false } }));
+
+let cdApp = "claude";
+function buildCountdownGrid() {
+  const states = [
+    { label: "正常 · 37%", five: 37 },
+    { label: "危险 · 93%", five: 93 },
+    { label: "用尽", five: 100, fiveReset: 1 * H + 12 * 60 },
+  ];
+  const cols = [
+    { label: "悬停显示 · 未悬停", override: { countdown: "hover", keepWhenExhausted: true, keepWhenDanger: true } },
+    { label: "悬停显示 · 鼠标悬停", hover: true, override: { countdown: "hover" } },
+    { label: "悬停显示 · 两个子选项关", override: { countdown: "hover", keepWhenExhausted: false, keepWhenDanger: false } },
+    { label: "常显", override: { countdown: "always" } },
+  ];
+  grid("g-countdown", states, cols, (r, c) => ({
+    app: cdApp, pool: fixedPool(r.five, 60, r.fiveReset), hover: c.hover, override: { warning: true, ...c.override },
+  }));
+}
+segmented(document.getElementById("cdApp"), LIVE.map((id) => [id, APPS[id].name]), () => cdApp, (v) => {
+  cdApp = v;
+  for (const v2 of [...views]) if (document.getElementById("g-countdown").contains(v2.canvas)) views.delete(v2);
+  buildCountdownGrid();
+});
+buildCountdownGrid();
+
+grid("g-direction", appRows, [
+  { label: "已用 · 37%", dir: "used", five: 37 },
+  { label: "剩余 · 同一用量", dir: "remaining", five: 37 },
+  { label: "已用 · 93%", dir: "used", five: 93 },
+  { label: "剩余 · 同一用量", dir: "remaining", five: 93 },
+  { label: "已用 · 用尽", dir: "used", five: 100 },
+  { label: "剩余 · 用尽", dir: "remaining", five: 100 },
+], (r, c) => ({ app: r.app, pool: fixedPool(c.five, 60, 1 * H + 12 * 60), override: { direction: c.dir, warning: true } }), 116);
+
+const sizeCols = [
+  { label: "小 · 42%", size: "S", five: 42 }, { label: "中 · 42%", size: "M", five: 42 }, { label: "大 · 42%", size: "L", five: 42 },
+  { label: "小 · 100%", size: "S", five: 100 }, { label: "中 · 100%", size: "M", five: 100 }, { label: "大 · 100%", size: "L", five: 100 },
+];
+grid("g-size-large", appRows, sizeCols, (r, c) => ({ app: r.app, pool: fixedPool(c.five, 60), override: { size: c.size, countdown: "hover" } }), 116);
+grid("g-size-dock", appRows, sizeCols, (r, c) => ({ app: r.app, pool: fixedPool(c.five, 60), override: { size: c.size, countdown: "hover" } }), 64);
+
+grid("g-parts", appRows, [
+  { label: "两者都开", o: { showWater: true, showPercent: true } },
+  { label: "只开水位", o: { showWater: true, showPercent: false } },
+  { label: "只开百分比", o: { showWater: false, showPercent: true } },
+  { label: "都关 · 悬停时", o: { showWater: false, showPercent: false }, hover: true },
+], (r, c) => ({ app: r.app, pool: fixedPool(81, 60), hover: c.hover, override: { warning: true, countdown: "hover", ...c.o } }));
+
+const cdCols = [
+  { label: "标准 · 正常", cs: "standard", five: 37 }, { label: "大 · 正常", cs: "large", five: 37 },
+  { label: "标准 · 危险", cs: "standard", five: 93 }, { label: "大 · 危险", cs: "large", five: 93 },
+  { label: "标准 · 周限额", cs: "standard", five: null }, { label: "大 · 周限额", cs: "large", five: null },
+];
+const cdCell = (r, c) => ({ app: r.app, pool: fixedPool(c.five, 52), override: { countdownSize: c.cs, countdown: "always", warning: true } });
+grid("g-cd-large", appRows, cdCols, cdCell, 116);
+grid("g-cd-small", appRows, cdCols, cdCell, 48);
+
+grid("g-motion", appRows, [
+  { label: "持续", o: { motion: "always", systemReduceMotion: false } },
+  { label: "悬停时 · 未悬停", o: { motion: "hover", systemReduceMotion: false } },
+  { label: "悬停时 · 鼠标悬停", o: { motion: "hover", systemReduceMotion: false }, hover: true },
+  { label: "静止", o: { motion: "still", systemReduceMotion: false } },
+  { label: "持续 · 系统减弱动效（跟随）", o: { motion: "always", systemReduceMotion: true, followReduceMotion: true } },
+  { label: "持续 · 系统减弱动效（不跟随）", o: { motion: "always", systemReduceMotion: true, followReduceMotion: false } },
+], (r, c) => ({ app: r.app, pool: fixedPool(48, 52), hover: c.hover, override: c.o }), 104);
+
+function buildPickCards() {
+  const box = document.getElementById("g-pick");
+  const cases = [
+    { title: "5 小时与周都有余量", pool: fixedPool(32, 58), note: "5 小时 32%，周 58%" },
+    { title: "周限额用尽，5 小时还有", pool: fixedPool(32, 100, 2 * H, 2 * D + 6 * H), note: "5 小时 32%，周 100%" },
+    { title: "5 小时用尽", pool: fixedPool(100, 70, 1 * H + 12 * 60), note: "5 小时 100%，周 70%" },
+    { title: "两个窗口都用满", pool: fixedPool(100, 100, 1 * H + 12 * 60, 2 * D + 6 * H), note: "5 小时 100%，周 100%" },
+    { title: "账号没有 5 小时窗口", pool: fixedPool(null, 44, 0, 3 * D + 2 * H), note: "只有周 44%" },
+    { title: "额度池选 Fable", pool: fixedPool(null, 81, 0, 4 * D + 2 * H), note: "Fable 周 81%" },
+  ];
+  for (const c of cases) {
+    const icon = new LiveIcon("claude", 88, () => ({ pool: c.pool, hover: false, s: settings }));
+    const facts = el("div", { class: "facts" }, el("strong", {}, c.title), c.note, el("br"));
+    const result = el("em");
+    facts.append("→ ", result);
+    const update = () => {
+      const st = resolve(c.pool, settings);
+      result.textContent = `${st.key === "five" ? "5 小时窗口" : "周限额"}${st.exhausted ? "，用尽" : ""}，${formatCountdown(secondsLeft(st.w))} 后重置`;
+    };
+    update();
+    setInterval(update, 1000);
+    box.append(el("div", { class: "card" }, el("div", { class: "thumb" }, icon.canvas), facts));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Boot
+// ---------------------------------------------------------------------------
+
+(async () => {
+  const names = [...LIVE, ...LIVE.map((id) => id + "-mask")];
+  const loaded = await Promise.all(names.map((n) => loadImage(`local/${n}.png`)));
+  names.forEach((n, i) => (images[n] = loaded[i]));
+  await document.fonts.load('700 20px "OG Rounded"');
+  buildDock();
+  buildSettings();
+  buildAppData();
+  buildPickCards();
+  renderReadout();
+  invalidateAll();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
